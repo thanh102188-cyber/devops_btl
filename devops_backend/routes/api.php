@@ -7,6 +7,8 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+
+//test connection to the API
 Route::get('/test', function () {
     return response()->json([
         'success' => true,
