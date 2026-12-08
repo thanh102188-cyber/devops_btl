@@ -1,0 +1,54 @@
+services:
+  auth-service:
+    build:
+      context: ./auth-service
+    container_name: devops-auth-service
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      JWT_SECRET: dev-only-secret-change-this-32-bytes-minimum
+      JWT_EXPIRES_IN: 1h
+      DB_PATH: /shared/database.sqlite
+    volumes:
+      - ./devops_backend/database/database.sqlite:/shared/database.sqlite:ro
+    networks:
+      - devops-network
+
+  backend:
+    build:
+      context: ./devops_backend
+    container_name: devops-backend
+    ports:
+      - "4000:4000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: base64:J3LNxCVtuOh5eVu3ebajixHRg8BXaeqt/4etaoFW1lg=
+      APP_URL: http://localhost:4000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      JWT_SECRET: dev-only-secret-change-this-32-bytes-minimum
+    volumes:
+      - ./devops_backend/database/database.sqlite:/var/www/html/database/database.sqlite
+    networks:
+      - devops-network
+
+  frontend:
+    build:
+      context: ./devops_frontend
+    container_name: devops-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_AUTH_URL: http://localhost:5000
+      VITE_API_URL: http://localhost:4000/api
+    depends_on:
+      - auth-service
+      - backend
+    networks:
+      - devops-network
+
+networks:
+  devops-network:
+    driver: bridge
