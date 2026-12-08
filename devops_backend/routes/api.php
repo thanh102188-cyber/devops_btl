@@ -9,13 +9,14 @@ Route::get('/user', function (Request $request) {
 
 
 //test connection to the API
-Route::get('/test', function () {
+Route::middleware('jwt')->get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
         'message' => 'Test successful',
         'data' => [
             'service' => 'DevOps Backend API',
             'time' => now()->toDateTimeString()
-        ]
+        ],
+        'user' => $request->attributes->get('jwt_payload'),
     ]);
 });
