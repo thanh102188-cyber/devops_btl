@@ -16,7 +16,13 @@ const database = new DatabaseSync(databasePath, { readOnly: true })
 
 app.use(
   cors({
-    origin: 'http://localhost:3000',
+    origin: (origin, callback) => {
+      // Allow Vite dev/preview ports on localhost only.
+      const allowed =
+        !origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+
+      callback(allowed ? null : new Error('Origin is not allowed'), allowed)
+    },
   }),
 )
 app.use(express.json())
